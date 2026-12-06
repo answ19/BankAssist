@@ -58,8 +58,12 @@ def read_predictions(path):
 
 
 def read_faq_snapshot(path):
-    """Approved intents plus a short content hash that identifies this FAQ version."""
-    data = Path(path).read_bytes()
+    """Approved intents plus a short content hash that identifies this FAQ version.
+
+    Line endings are normalized before hashing, so a Windows checkout (CRLF) and a
+    macOS/Linux checkout (LF) of the same file report the same version.
+    """
+    data = Path(path).read_bytes().replace(b"\r\n", b"\n")
     with Path(path).open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
     approved = sorted(r["intent"] for r in rows if r["approved"].strip() == "1")
