@@ -209,6 +209,20 @@ def get_pending_reviews(db_path=DB_PATH):
     return [dict(row) for row in rows]
 
 
+def get_request(request_id, db_path=DB_PATH):
+    """Return one request joined with its review (if any), or None if it does not exist.
+
+    The customer screen uses this so a customer can see what happened to a request
+    that was sent to human review: the review fields are None until a reviewer decides.
+    """
+    with closing(connect(db_path)) as connection:
+        row = connection.execute(
+            "SELECT r.*, v.decision, v.final_response, v.reviewed_at "
+            "FROM requests r LEFT JOIN reviews v ON v.request_id = r.request_id "
+            "WHERE r.request_id = ?", (request_id,)).fetchone()
+    return dict(row) if row else None
+
+
 def save_review(request_id, decision, final_response=None, corrected_intent=None,
                 reviewer_notes=None, db_path=DB_PATH):
     """Record a reviewer decision and set the request status to match it.

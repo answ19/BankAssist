@@ -132,7 +132,7 @@ run `setup_database.py` (no `--reset`): FAQs are updated in place, matched by in
 question, and logged requests and reviews are kept. Intents without an approved FAQ always
 go to human review, whatever the confidence.
 
-Six FAQs are approved for the Phase 3 demo: `activate_my_card`, `card_arrival`,
+Six FAQs were approved for the Phase 3 demo on 2026-11-09 (sixty-six more were approved on 2026-12-06, see `docs/faq_review.md`; the figures in this document were measured with the first six): `activate_my_card`, `card_arrival`,
 `compromised_card`, `declined_card_payment`, `lost_or_stolen_card`, and
 `lost_or_stolen_phone`. `pending_cash_withdrawal` was held back because its draft
 says the amount "is usually returned", a policy claim the team should confirm. The
