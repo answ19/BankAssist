@@ -40,6 +40,15 @@ class CoverageAnalysisTests(unittest.TestCase):
         self.assertEqual(snapshot["total"], 2)
         self.assertEqual(len(snapshot["sha256"]), 12)
 
+    def test_faq_version_ignores_line_endings(self):
+        text = "intent,question,answer,source,approved\ncard_arrival,Q,A,team,1\n"
+        with tempfile.TemporaryDirectory() as directory:
+            unix, windows = Path(directory) / "lf.csv", Path(directory) / "crlf.csv"
+            unix.write_bytes(text.encode("utf-8"))
+            windows.write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
+            self.assertEqual(coverage_analysis.read_faq_snapshot(unix)["sha256"],
+                             coverage_analysis.read_faq_snapshot(windows)["sha256"])
+
 
 if __name__ == "__main__":
     unittest.main()
