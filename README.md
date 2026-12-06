@@ -77,8 +77,11 @@ An automatic response requires:
 
 Otherwise, the request goes to human review.
 
-Six FAQs are currently approved for the demonstration.
-The remaining 71 entries are unapproved drafts.
+Seventy-two FAQs are currently approved for the demonstration: six approved by
+Kashish Jethmalani on 2026-11-09 and sixty-six more approved at Sakshi Tejwani's
+request on 2026-12-06 after a checklist review. Their text was drafted with Claude
+for the course demo and is not real bank policy. Five drafts are held back.
+The decisions and reasons are in `docs/faq_review.md`.
 
 Ollama (`qwen2.5:3b`) can optionally phrase an approved FAQ answer.
 It is disabled by default. Intent confidence does not measure
@@ -86,7 +89,8 @@ the factual correctness of an answer.
 
 ## Local Setup
 
-Activate your Python environment, then install dependencies:
+Use Python 3.12 (the version this README was tested with). Activate your
+Python environment, then install dependencies:
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -119,6 +123,34 @@ and `qwen2.5:3b` already downloaded:
 python pipeline.py --ollama "My card has not arrived"
 ```
 
+Questions to try in a demonstration (TF-IDF baseline, 72 approved FAQs):
+
+| Question | Expected result |
+|---|---|
+| `I want to activate the card.` | answered (`activate_my_card`, confidence 0.98) |
+| `Is there a way to track the new card you sent me?` | answered (`card_arrival`, confidence 1.00) |
+| `Why was I charged twice for the same thing?` | answered (`transaction_charged_twice`, 0.99) |
+| `Is it possible to change my PIN?` | answered (`change_pin`, 0.99) |
+| `My card has not arrived` | pending_review (confidence 0.58 is below 0.90) |
+| `How do I top up my account with a cheque?` | pending_review (confident, but this FAQ is deliberately held back) |
+| `What is the best pizza in town?` | pending_review (confidence 0.13) |
+
+Requests in `pending_review` appear in the review screen, where a reviewer
+approves, edits or rejects the answer. The database file `bankassist.db`
+is created locally and is not committed.
+
+Run the customer screen and the staff review screen side by side (two terminals,
+same database). Customers whose question goes to staff get a request number and
+can check it later in the "Check my request" tab:
+
+```powershell
+python -m streamlit run customer_app.py --server.port 8501
+python -m streamlit run review_app.py --server.port 8502
+```
+
+The full live-demonstration steps are in `docs/phase4_demo_script.md` and the
+design is in `docs/architecture.md`.
+
 Review pending requests using either interface:
 
 ```powershell
@@ -128,6 +160,29 @@ python -m streamlit run review_app.py
 ```powershell
 python review_cli.py
 ```
+
+## Ollama Answer Step and Test
+
+Prerequisites: install Ollama (https://ollama.com), start it, then download the model:
+
+```powershell
+ollama pull qwen2.5:3b
+```
+
+The prompt and safety checks are documented in `docs/prompt_templates.md`.
+To run the 20-question test (roughly 2 minutes with the recorded timings; it needs Ollama running):
+
+```powershell
+python run_ollama_test.py
+```
+
+It writes `results/ollama_answer_test.csv` and `docs/ollama_answer_test.md`.
+Use `--model` to try another model. The recorded run (`qwen2.5:3b`, 2026-11-04)
+behaved as expected on 18 of 20 questions, with a mean of 4.5 seconds per
+question and no unsafe replies. Ollama answers are checked by hand; the script
+only records whether the model answered or asked for review.
+If Ollama is not running, `pipeline.py --ollama` uses the approved FAQ text
+unchanged and prints a note.
 
 ## Tests
 
@@ -158,7 +213,7 @@ locally or rebuilt.
 - `data/` — raw data, shared splits, labels and FAQ content.
 - `notebooks/` — EDA and Colab experiment notebooks.
 - `results/` — predictions, figures and experiment summaries.
-- `docs/` — implementation notes, evaluation and demonstrations.
+- `docs/` — architecture, implementation notes, evaluation and demonstrations.
 - `tests/` — automated tests.
 - Root Python files — preprocessing, models, routing and review tools.
 
