@@ -28,7 +28,7 @@ All members contribute to code, documentation and peer review.
 
 ## Current Status
 
-Phase 3 — Preliminary Data Analysis and Feasibility Analysis.
+Phase 4 — Final Implementation and Evaluation.
 
 Completed:
 - Dataset inspection, preprocessing and shared data splits.
@@ -37,7 +37,10 @@ Completed:
 - DistilBERT pilot and full training experiment.
 - SQLite storage and confidence-based routing.
 - Human-review interfaces in Streamlit and the terminal.
+- Customer screen with request lookup.
 - Local Ollama trials and evaluation scripts.
+- Confidence and coverage analysis with figures.
+- One-time evaluation of the frozen baseline on the official test set.
 
 The current application uses the TF-IDF baseline.
 DistilBERT is evaluated separately as a candidate replacement.
@@ -53,8 +56,10 @@ https://github.com/PolyAI-LDN/task-specific-datasets
 - Shared validation split: 2,000.
 - Intent classes: 77.
 
-The official test set remains reserved for final evaluation.
-All models use the same saved splits and label mapping.
+- Official test set: 3,080 questions (40 per intent).
+
+The official test set was used once, for the final evaluation of the
+frozen baseline. All models use the same saved splits and label mapping.
 
 ## Validation Results
 
@@ -68,6 +73,27 @@ These are validation results, not official test-set results.
 Details:
 - `docs/baseline_results.md`
 - `docs/distilbert_results.md`
+
+## Official Test Results
+
+The selected TF-IDF + Logistic Regression model was frozen, checked against
+its saved validation predictions, and run once on the official test set.
+
+| Measure | Result |
+|---|---:|
+| Accuracy | 88.77% |
+| Macro-F1 | 88.76% |
+| Expected calibration error (10 bins) | 0.1225 |
+
+At the 0.90 threshold with 72 approved FAQs, 1,236 of 3,080 test questions
+(40.13%) are answered automatically, and 1,230 of those (99.51%) have the
+correct intent. The other 1,844 questions go to human review.
+
+Details:
+- `docs/test_results.md` — metrics, routing, errors and run details
+- `docs/coverage_test.md` and `docs/coverage_validation.md` — coverage and
+  accuracy at each threshold
+- `figures/` — coverage and reliability plots
 
 ## Response and Review Policy
 
@@ -148,8 +174,7 @@ python -m streamlit run customer_app.py --server.port 8501
 python -m streamlit run review_app.py --server.port 8502
 ```
 
-The full live-demonstration steps are in `docs/phase4_demo_script.md` and the
-design is in `docs/architecture.md`.
+The design is in `docs/architecture.md`.
 
 Review pending requests using either interface:
 
@@ -169,7 +194,7 @@ Prerequisites: install Ollama (https://ollama.com), start it, then download the 
 ollama pull qwen2.5:3b
 ```
 
-The prompt and safety checks are documented in `docs/prompt_templates.md`.
+The prompt and safety checks are in `ollama_answer.py`.
 To run the 20-question test (roughly 2 minutes with the recorded timings; it needs Ollama running):
 
 ```powershell
@@ -192,6 +217,22 @@ python -m unittest discover -s tests -v
 
 Some deep-model tests require the additional dependencies
 in `requirements-deep.txt`.
+
+## Evaluation
+
+Coverage and calibration on the validation split (both models), with figures:
+
+```powershell
+python coverage_analysis.py
+```
+
+The official test evaluation has already been run and its results are
+committed. The script refuses to run again unless `--force` is given:
+
+```powershell
+python final_test_evaluation.py --download
+python coverage_analysis.py --split test --predictions "Selected TF-IDF + LR=results/baseline_test_predictions.csv"
+```
 
 ## DistilBERT Experiment
 
