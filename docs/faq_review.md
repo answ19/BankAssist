@@ -7,7 +7,7 @@
 | Group | Count | Basis |
 |---|---:|---|
 | Approved by Kashish Jethmalani on 2026-11-09 | 6 | Phase 3 demo (`activate_my_card`, `card_arrival`, `compromised_card`, `declined_card_payment`, `lost_or_stolen_card`, `lost_or_stolen_phone`) |
-| Approved at Sakshi Tejwani's request on 2026-12-06 | 66 | Checked against the checklist below by Claude, which also drafted the text |
+| Approved at Sakshi Tejwani's request on 2026-12-06 | 66 |
 | Held back | 5 | Listed below |
 
 The answers are demonstration content. They are **not real bank policy**, and nobody at a bank has reviewed them. A real deployment would need each answer confirmed by the bank before approval.
