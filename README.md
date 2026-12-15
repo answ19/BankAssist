@@ -220,19 +220,20 @@ in `requirements-deep.txt`.
 
 ## Evaluation
 
-Coverage and calibration on the validation split (both models), with figures:
+Reproduce the reported coverage and calibration tables and plots from
+the saved predictions. These commands do not retrain or rerun the models:
 
 ```powershell
 python coverage_analysis.py
-```
-
-The official test evaluation has already been run and its results are
-committed. The script refuses to run again unless `--force` is given:
-
-```powershell
-python final_test_evaluation.py --download
 python coverage_analysis.py --split test --predictions "Selected TF-IDF + LR=results/baseline_test_predictions.csv"
 ```
+
+### Optional: Rerun official test inference
+
+The official test predictions are already included in the repository.
+`python final_test_evaluation.py --download` uses the saved baseline model
+and stops if the test predictions already exist. You do not need to rerun
+inference to reproduce the coverage and calibration results above.
 
 ## DistilBERT Experiment
 
