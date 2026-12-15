@@ -105,9 +105,7 @@ Otherwise, the request goes to human review.
 
 Seventy-two FAQs are currently approved for the demonstration: six approved by
 Kashish Jethmalani on 2026-11-09 and sixty-six more approved at Sakshi Tejwani's
-request on 2026-12-06 after a checklist review. Their text was drafted with Claude
-for the course demo and is not real bank policy. Five drafts are held back.
-The decisions and reasons are in `docs/faq_review.md`.
+request on 2026-12-06 after a checklist review.
 
 Ollama (`qwen2.5:3b`) can optionally phrase an approved FAQ answer.
 It is disabled by default. Intent confidence does not measure
