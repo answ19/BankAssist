@@ -45,7 +45,7 @@ Anything else goes to a human. No answer is ever produced by a language model al
 | Deep model (evaluated, not deployed) | `train_distilbert.py`, `distilbert_classifier.py`, `notebooks/` | DistilBERT comparison on the same split |
 | Routing | `routing.py` | Applies the two rules, saves every request with the reason it was escalated |
 | FAQ store and request log | `database.py`, `setup_database.py`, `data/faq/faq_drafts.csv` | SQLite tables `faqs`, `requests`, `reviews`; only approved FAQs are ever retrieved |
-| Wording step (optional) | `ollama_answer.py`, `docs/prompt_templates.md` | Local Ollama model (`qwen2.5:3b`) rewords an approved answer; code checks reject replies that add numbers or promises |
+| Wording step (optional) | `ollama_answer.py` | Local Ollama model (`qwen2.5:3b`) rewords an approved answer; code checks reject replies that add numbers or promises |
 | Customer interface | `customer_app.py`, `pipeline.py` | Ask a question, see the answer or a request number, and later check the reviewer's answer |
 | Staff interface | `review_app.py`, `review_cli.py` | Show pending requests with the held-back FAQ and the reason; approve, edit or reject |
 | Evaluation | `evaluation.py`, `coverage_analysis.py`, `baseline_evaluation.py`, `run_ollama_test.py` | Metrics, confidence and coverage curves, Ollama wording test |
